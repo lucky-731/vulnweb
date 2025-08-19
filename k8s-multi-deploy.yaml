@@ -1,0 +1,379 @@
+---
+# Namespace untuk vulnerable apps
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vulnerable-targets
+  labels:
+    app: vulnerable-web-apps
+---
+# ConfigMap untuk konfigurasi aplikasi
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vuln-app-config
+  namespace: vulnerable-targets
+data:
+  FLASK_ENV: "production"
+  PYTHONPATH: "/app"
+  DB_PATH: "/app/database/portal_pemda.db"
+  DB_TYPE: "sqlite"
+---
+# Deployment untuk 5 instance vulnerable web app
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vulnerable-web-app-1
+  namespace: vulnerable-targets
+  labels:
+    app: vulnerable-web-app
+    instance: "1"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vulnerable-web-app
+      instance: "1"
+  template:
+    metadata:
+      labels:
+        app: vulnerable-web-app
+        instance: "1"
+    spec:
+      containers:
+      - name: vuln-app
+        image: vulnerable-web-app:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 40000
+        envFrom:
+        - configMapRef:
+            name: vuln-app-config
+        volumeMounts:
+        - name: uploads
+          mountPath: /app/uploads
+        - name: database
+          mountPath: /app/database
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: uploads
+        emptyDir: {}
+      - name: database
+        emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vulnerable-web-app-2
+  namespace: vulnerable-targets
+  labels:
+    app: vulnerable-web-app
+    instance: "2"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vulnerable-web-app
+      instance: "2"
+  template:
+    metadata:
+      labels:
+        app: vulnerable-web-app
+        instance: "2"
+    spec:
+      containers:
+      - name: vuln-app
+        image: vulnerable-web-app:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 40000
+        envFrom:
+        - configMapRef:
+            name: vuln-app-config
+        volumeMounts:
+        - name: uploads
+          mountPath: /app/uploads
+        - name: database
+          mountPath: /app/database
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: uploads
+        emptyDir: {}
+      - name: database
+        emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vulnerable-web-app-3
+  namespace: vulnerable-targets
+  labels:
+    app: vulnerable-web-app
+    instance: "3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vulnerable-web-app
+      instance: "3"
+  template:
+    metadata:
+      labels:
+        app: vulnerable-web-app
+        instance: "3"
+    spec:
+      containers:
+      - name: vuln-app
+        image: vulnerable-web-app:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 40000
+        envFrom:
+        - configMapRef:
+            name: vuln-app-config
+        volumeMounts:
+        - name: uploads
+          mountPath: /app/uploads
+        - name: database
+          mountPath: /app/database
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: uploads
+        emptyDir: {}
+      - name: database
+        emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vulnerable-web-app-4
+  namespace: vulnerable-targets
+  labels:
+    app: vulnerable-web-app
+    instance: "4"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vulnerable-web-app
+      instance: "4"
+  template:
+    metadata:
+      labels:
+        app: vulnerable-web-app
+        instance: "4"
+    spec:
+      containers:
+      - name: vuln-app
+        image: vulnerable-web-app:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 40000
+        envFrom:
+        - configMapRef:
+            name: vuln-app-config
+        volumeMounts:
+        - name: uploads
+          mountPath: /app/uploads
+        - name: database
+          mountPath: /app/database
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: uploads
+        emptyDir: {}
+      - name: database
+        emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vulnerable-web-app-5
+  namespace: vulnerable-targets
+  labels:
+    app: vulnerable-web-app
+    instance: "5"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vulnerable-web-app
+      instance: "5"
+  template:
+    metadata:
+      labels:
+        app: vulnerable-web-app
+        instance: "5"
+    spec:
+      containers:
+      - name: vuln-app
+        image: vulnerable-web-app:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 40000
+        envFrom:
+        - configMapRef:
+            name: vuln-app-config
+        volumeMounts:
+        - name: uploads
+          mountPath: /app/uploads
+        - name: database
+          mountPath: /app/database
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: uploads
+        emptyDir: {}
+      - name: database
+        emptyDir: {}
+---
+# Services untuk setiap instance
+apiVersion: v1
+kind: Service
+metadata:
+  name: vulnerable-web-app-1-svc
+  namespace: vulnerable-targets
+  labels:
+    app: vulnerable-web-app
+    instance: "1"
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8080
+    targetPort: 40000
+    protocol: TCP
+    name: http
+  selector:
+    app: vulnerable-web-app
+    instance: "1"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vulnerable-web-app-2-svc
+  namespace: vulnerable-targets
+  labels:
+    app: vulnerable-web-app
+    instance: "2"
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8081
+    targetPort: 40000
+    protocol: TCP
+    name: http
+  selector:
+    app: vulnerable-web-app
+    instance: "2"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vulnerable-web-app-3-svc
+  namespace: vulnerable-targets
+  labels:
+    app: vulnerable-web-app
+    instance: "3"
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8082
+    targetPort: 40000
+    protocol: TCP
+    name: http
+  selector:
+    app: vulnerable-web-app
+    instance: "3"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vulnerable-web-app-4-svc
+  namespace: vulnerable-targets
+  labels:
+    app: vulnerable-web-app
+    instance: "4"
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8083
+    targetPort: 40000
+    protocol: TCP
+    name: http
+  selector:
+    app: vulnerable-web-app
+    instance: "4"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vulnerable-web-app-5-svc
+  namespace: vulnerable-targets
+  labels:
+    app: vulnerable-web-app
+    instance: "5"
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8084
+    targetPort: 40000
+    protocol: TCP
+    name: http
+  selector:
+    app: vulnerable-web-app
+    instance: "5"
+---
+# LoadBalancer service untuk akses eksternal dengan port 8080-8084
+apiVersion: v1
+kind: Service
+metadata:
+  name: vulnerable-web-app-external
+  namespace: vulnerable-targets
+spec:
+  type: LoadBalancer
+  ports:
+  - port: 8080
+    targetPort: 40000
+    name: app1
+  - port: 8081
+    targetPort: 40000
+    name: app2
+  - port: 8082
+    targetPort: 40000
+    name: app3
+  - port: 8083
+    targetPort: 40000
+    name: app4
+  - port: 8084
+    targetPort: 40000
+    name: app5
+  selector:
+    app: vulnerable-web-app
